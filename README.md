@@ -1,11 +1,74 @@
-# IBM Telco Customer Churn Dataset — Overview
+# Customer Churn & Retention Strategy Simulator
+ ## Project Overview
 
-- This dataset represents a telecom company trying to understand:
+- Customer churn is one of the biggest challenges for subscription-based businesses. While many models predict churn, they often fail to answer the most important business question:  
+Which customers should we actually try to retain?
 
-  -  Why customers leave (churn)
-  -  How to retain them
+  - This project goes beyond churn prediction and builds a data-driven retention decision system by combining:
+
+    - Customer behavior analysis (EDA)
+    -  Machine Learning (Churn Prediction)
+    - Customer Lifetime Value (CLV)
+    - Business-driven prioritization
+
+## Objectives
+  - Identify key drivers of customer churn
+  - Predict churn probability using machine learning
+  - Quantify customer value using CLV
+  - Estimate financial impact of churn
+  - Prioritize customers for retention based on expected revenue loss 
+
+## IBM Telco Customer Churn Dataset — Overview
+
+  | tenure | MonthlyCharges | TotalCharges | Churn |
+| ------ | -------------: | -----------: | :---- |
+| 1      |          29.85 |        29.85 | No    |
+| 34     |          56.95 |      1889.50 | No    |
+| 2      |          53.85 |       108.15 | Yes   |
+| 45     |          42.30 |      2000.20 | No    |
+| 5      |          70.15 |       350.75 | Yes   |
+| 12     |          99.65 |      1200.50 | No    |
+| 22     |          89.10 |      1800.30 | No    |
+| 8      |          65.20 |       500.40 | Yes   |
+| 30     |          75.50 |      2200.60 | No    |
+| 60     |         110.25 |      6600.80 | No    |
+
+
+ ### Basic Info
+  -  ~7,000 customers
+  - ~20+ features
+  - Target variable: Churn (Yes / No)
+   
+      1.  Basic Customer Information
+       - gender → Male / Female
+       - SeniorCitizen → 0 (No), 1 (Yes)
+       - Partner → Has partner?
+       - Dependents → Has dependents?
+      
+      2. Account Information
+
+       - How long and how they use the service
+       - tenure → Number of months with company
+       - Contract → Month-to-month / 1 year / 2 year
+       - PaperlessBilling → Yes / No
+       - PaymentMethod → Credit card, bank transfer, etc.
+
+      3. Services Used
+        - What services the customer has
+          - PhoneService
+          - InternetService (DSL / Fiber / No)
+          - OnlineSecurity
+          - StreamingTV
+          - TechSupport
+
+        - These help you understand customer behavior
+      4. Financial Information 
+         - MonthlyCharges → Monthly bill
+         - TotalCharges → Total amount paid
+         - VERY important for: Revenue analysis and CLV calculation
 
 ## Exploratory Data Analysis (EDA)
+
  ### Objective
  The goal of this analysis is to identify the key drivers of customer churn and quantify their business impact. The analysis focuses on understanding customer behavior, pricing sensitivity, service usage, and revenue contribution.
 
@@ -96,3 +159,18 @@
   -  Insight: Although High Value - At Risk customers are fewer in number, they contribute the largest share of potential revenue loss.
 
   ![Customer_retention](dashboard\EDA\customer_retention.png)
+
+## Machine Learning Models
+
+ I trained and compared three models:
+  - Logistic Regression
+  - Random Forest
+  - XGBoost
+
+   Model comparison
+
+| Model               | Threshold | Accuracy | Precision | Recall | F1 Score |
+| ------------------- | --------: | -------: | --------: | -----: | -------: |
+| Logistic Regression |       0.4 |    0.783 |     0.578 |  0.684 |    0.627 |
+| XGBoost             |       0.4 |    0.781 |     0.577 |  0.658 |    0.615 |
+| Random Forest       |       0.4 |    0.775 |     0.569 |  0.631 |    0.598 |

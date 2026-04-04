@@ -15,27 +15,27 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
 
-# -------------------------
-# 1. Paths
-# -------------------------
+
+#  Paths
+
 ROOT = Path(__file__).resolve().parents[1]
 
 processed_dir = ROOT / "data" / "processed"
 models_dir = ROOT / "models"
 models_dir.mkdir(parents=True, exist_ok=True)
 
-# -------------------------
-# 2. Load training data
-# -------------------------
+
+#  Load training data
+
 X_train = pd.read_csv(processed_dir / "X_train.csv")
 y_train = pd.read_csv(processed_dir / "y_train.csv").values.ravel()
 
 # Load preprocessor
 preprocessor = joblib.load(processed_dir / "preprocessor.pkl")
 
-# -------------------------
-# 3. Logistic Regression
-# -------------------------
+
+# Logistic Regression
+
 log_model = Pipeline(steps=[
     ("preprocessor", preprocessor),
     ("classifier", LogisticRegression(max_iter=1000, random_state=42))
@@ -45,9 +45,9 @@ log_model.fit(X_train, y_train)
 joblib.dump(log_model, models_dir / "logistic_model.pkl")
 print("✅ Logistic Regression trained and saved")
 
-# -------------------------
-# 4. Random Forest
-# -------------------------
+
+# Random Forest
+
 rf_model = Pipeline(steps=[
     ("preprocessor", preprocessor),
     ("classifier", RandomForestClassifier(
@@ -60,9 +60,9 @@ rf_model.fit(X_train, y_train)
 joblib.dump(rf_model, models_dir / "random_forest_model.pkl")
 print("✅ Random Forest trained and saved")
 
-# -------------------------
-# 5. XGBoost
-# -------------------------
+
+#  XGBoost
+
 xgb_model = Pipeline(steps=[
     ("preprocessor", preprocessor),
     ("classifier", XGBClassifier(
@@ -78,6 +78,6 @@ xgb_model = Pipeline(steps=[
 
 xgb_model.fit(X_train, y_train)
 joblib.dump(xgb_model, models_dir / "xgboost_model.pkl")
-print("✅ XGBoost trained and saved")
+print("XGBoost trained and saved")
 
 print(f"\nAll models saved in: {models_dir}")

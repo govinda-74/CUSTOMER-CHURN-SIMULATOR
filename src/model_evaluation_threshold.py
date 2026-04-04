@@ -1,9 +1,7 @@
-# =========================
-# model_evaluation.py
+
 # Evaluate 3 models with:
 # 1. Default threshold = 0.5
 # 2. Custom threshold = 0.4
-# =========================
 
 from pathlib import Path
 import pandas as pd
@@ -18,9 +16,9 @@ from sklearn.metrics import (
     confusion_matrix
 )
 
-# -------------------------
-# 1. Paths
-# -------------------------
+
+# Paths
+
 ROOT = Path(__file__).resolve().parents[1]
 
 processed_dir = ROOT / "data" / "processed"
@@ -28,24 +26,24 @@ models_dir = ROOT / "models"
 dashboard_dir = ROOT / "dashboard"
 dashboard_dir.mkdir(parents=True, exist_ok=True)
 
-# -------------------------
+
 # 2. Load test data
-# -------------------------
+
 X_test = pd.read_csv(processed_dir / "X_test.csv")
 y_test = pd.read_csv(processed_dir / "y_test.csv").values.ravel()
 
-# -------------------------
+
 # 3. Load models
-# -------------------------
+
 models = {
     "Logistic Regression": joblib.load(models_dir / "logistic_model.pkl"),
     "Random Forest": joblib.load(models_dir / "random_forest_model.pkl"),
     "XGBoost": joblib.load(models_dir / "xgboost_model.pkl")
 }
 
-# -------------------------
+
 # 4. Evaluate models
-# -------------------------
+
 results = []
 
 for name, model in models.items():
@@ -53,9 +51,9 @@ for name, model in models.items():
     print(f"MODEL: {name}")
     print(f"{'='*40}")
 
-    # ---------------------
+    
     # Default threshold = 0.5
-    # ---------------------
+    
     y_pred_default = model.predict(X_test)
 
     acc_default = accuracy_score(y_test, y_pred_default)
@@ -84,9 +82,9 @@ for name, model in models.items():
         "F1 Score": f1_default
     })
 
-    # ---------------------
+    
     # Custom threshold = 0.4
-    # ---------------------
+    
     y_prob = model.predict_proba(X_test)[:, 1]
     y_pred_custom = (y_prob > 0.4).astype(int)
 
@@ -116,9 +114,9 @@ for name, model in models.items():
         "F1 Score": f1_custom
     })
 
-# -------------------------
+
 # 5. Results summary table
-# -------------------------
+
 results_df = pd.DataFrame(results)
 
 print("\n===== MODEL COMPARISON =====")
