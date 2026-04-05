@@ -167,10 +167,59 @@ Which customers should we actually try to retain?
   - Random Forest
   - XGBoost
 
-   Model comparison
+   ### Model comparison
 
 | Model               | Threshold | Accuracy | Precision | Recall | F1 Score |
 | ------------------- | --------: | -------: | --------: | -----: | -------: |
 | Logistic Regression |       0.4 |    0.783 |     0.578 |  0.684 |    0.627 |
 | XGBoost             |       0.4 |    0.781 |     0.577 |  0.658 |    0.615 |
 | Random Forest       |       0.4 |    0.775 |     0.569 |  0.631 |    0.598 |
+
+  ### Final model choice
+
+ - Logistic Regression with threshold = 0.4 was selected because it achieved the best recall and F1 score. 
+
+  ### Threshold Tuning
+
+   - Instead of using the default threshold of 0.5, I lowered it to 0.4.
+
+   - Why?
+
+   - Because in churn prediction:
+     - missing a churn customer can cause revenue loss
+     - higher recall is more valuable than a small increase in precision
+
+  ### Expected Loss Framework
+
+     - The most important business metric in this project is:
+     - Expected Loss = Churn Probability × CLV
+     - This shifts the analysis from:
+     - “Who might churn?”
+     - to
+     - “Who will cost the business the most if they churn?”
+
+  ### Top Customers to Save
+
+   - The table below shows the top 10 customers ranked by **expected revenue loss**.
+
+| tenure | MonthlyCharges | CLV | Churn Probability | Expected Loss |
+|-------:|---------------:|----:|------------------:|--------------:|
+| 63 | 103.50 | 6520.50 | 0.49 | 3206.80 |
+| 53 | 103.85 | 5504.05 | 0.55 | 3029.99 |
+| 60 | 105.90 | 6354.00 | 0.47 | 3005.43 |
+| 66 | 105.20 | 6943.20 | 0.43 | 2964.26 |
+| 53 | 101.90 | 5400.70 | 0.54 | 2903.36 |
+| 47 | 106.40 | 5000.80 | 0.56 | 2787.76 |
+| 57 | 100.60 | 5734.20 | 0.48 | 2775.77 |
+| 65 | 108.80 | 7072.00 | 0.39 | 2748.67 |
+| 47 | 106.35 | 4998.45 | 0.54 | 2715.45 |
+| 61 | 114.10 | 6960.10 | 0.38 | 2676.27 |
+
+   - Insight
+
+     - These customers have high tenure and high monthly charges
+     - They generate high lifetime value (CLV)
+     - Even moderate churn probability leads to high financial risk
+     - These are the most critical customers for retention.
+     - These are not necessarily the customers with the highest churn probability.
+     - They are the customers with the highest financial risk.

@@ -1,0 +1,81 @@
+# =========================
+# preprocessing.py
+# =========================
+
+from pathlib import Path
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+
+# -------------------------
+# 1. Load data
+# -------------------------
+ROOT = Path(__file__).resolve().parents[1]
+data_path = ROOT / "data" / "raw" / "Telco-Customer-Churn.csv"
+
+df = pd.read_csv(data_path)
+
+# -------------------------
+# 2. Basic cleaning
+# -------------------------
+df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
+df = df.dropna(subset=["TotalCharges"]).copy()
+
+if "customerID" in df.columns:
+    df = df.drop(columns=["customerID"])
+
+df["Churn"] = df["Churn"].replace({"Yes": 1, "No": 0}).astype(int)
+
+# Feature engineering
+df["CLV"] = df["MonthlyCharges"] * df["tenure"]
+
+# -------------------------
+# 3. Create X and y
+# -------------------------
+X = df.drop(columns=["Churn"])
+y = df["Churn"]
+
+# -------------------------
+# 4. Identify column types
+# -------------------------
+categorical_cols = X.select_dtypes(include=["object"]).columns.tolist()
+numeric_cols = X.select_dtypes(include=["int64", "float64"]).columns.tolist()
+
+print("Categorical columns:", categorical_cols)
+print("Numeric columns:", numeric_cols)
+
+# -------------------------
+# 5. Train/Test split
+# -------------------------
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+
+print("\nTrain shape:", X_train.shape)
+print("Test shape:", X_test.shape)
+
+# -------------------------
+# 6. Preprocessing pipeline
+# -------------------------
+numeric_transformer = Pipeline(steps=[
+    ("scaler", StandardScaler())
+])
+
+categorical_transformer = Pipeline(steps=[
+    ("encoder", OneHotEncoder(handle_unknown="ignore"))
+])
+
+preprocessor = ColumnTransformer(
+    transformers=[
+        ("num", numeric_transformer, numeric_cols),
+        ("cat", categorical_transformer, categorical_cols)
+    ]
+)
+
+print("\nPreprocessing pipeline ready ✅")
